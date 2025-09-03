@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>لوحة التوقعات ثلاثية الأبعاد</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+  /* Reset */
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+  }
+
+  body, html {
+    height: 100%;
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #f0e6d2;
+    overflow-x: hidden;
+  }
+
+  .container {
+    display: flex;
+    height: 100vh;
+    perspective: 1200px;
+    padding: 2rem;
+    gap: 2rem;
+  }
+
+  /* الفريق */
+  .team-card {
+    flex: 1;
+    background: linear-gradient(145deg, #3a2a4d, #5c3a72);
+    border-radius: 20px;
+    box-shadow:
+      0 10px 20px rgba(255, 215, 0, 0.3),
+      inset 0 0 30px rgba(255, 215, 0, 0.2);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #f9f4e7;
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+  }
+
+  .team-card:hover {
+    transform: rotateY(15deg) translateZ(20px);
+    box-shadow:
+      0 15px 30px rgba(255, 215, 0, 0.6),
+      inset 0 0 40px rgba(255, 215, 0, 0.4);
+  }
+
+  .team-card h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 10px #ffd700;
+  }
+
+  .input-group {
+    margin: 1rem 0;
+    width: 100%;
+  }
+
+  .input-group label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    color: #ffd700;
+    text-shadow: 0 0 5px #ffd700;
+  }
+
+  .input-group input {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    border-radius: 12px;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background: #2e2a3e;
+    color: #f0e6d2;
+    box-shadow:
+      inset 0 0 8px #5c3a72;
+    transition: box-shadow 0.3s ease;
+  }
+
+  .input-group input:focus {
+    outline: none;
+    box-shadow:
+      0 0 10px #ffd700,
+      inset 0 0 12px #ffd700;
+  }
+
+  /* لوحة المدخلات الثابتة */
+  .fixed-panel {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(145deg, #3a2a4d, #5c3a72);
+    border-radius: 25px;
+    padding: 1.5rem 3rem;
+    box-shadow:
+      0 10px 30px rgba(255, 215, 0, 0.5),
+      inset 0 0 40px rgba(255, 215, 0, 0.3);
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    z-index: 1000;
+    transform-style: preserve-3d;
+  }
+
+  .fixed-panel button {
+    background: #ffd700;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #1a1a2e;
+    cursor: pointer;
+    box-shadow: 0 0 15px #ffd700;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .fixed-panel button:hover {
+    background: #ffec7a;
+    box-shadow: 0 0 25px #ffec7a;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .container {
+      flex-direction: column;
+      padding: 1rem;
+    }
+    .team-card {
+      width: 100%;
+      margin-bottom: 2rem;
+      transform: none !important;
+    }
+    .fixed-panel {
+      flex-direction: column;
+      bottom: 1rem;
+      padding: 1rem 2rem;
+      gap: 1rem;
+    }
+    .fixed-panel button {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- فريق مستضيف -->
+  <div class="team-card" id="team1-card" tabindex="0" aria-label="بيانات الفريق المستضيف">
+    <h2>🏠 الفريق المستضيف</h2>
+    <div class="input-group">
+      <label for="team1-name">اسم الفريق</label>
+      <input type="text" id="team1-name" placeholder="أدخل اسم الفريق المستضيف" required />
+    </div>
+    <div class="input-group">
+      <label for="team1-matches">عدد المباريات</label>
+      <input type="number" id="team1-matches" min="0" placeholder="0" required />
+    </div>
+    <div class="input-group">
+      <label for="team1-goals-for">عدد الأهداف المسجلة</label>
+      <input type="number" id="team1-goals-for" min="0" placeholder="0" required />
+    </div>
+    <div class="input-group">
+      <label for="team1-goals-against">عدد الأهداف المستقبلة</label>
+      <input type="number" id="team1-goals-against" min="0" placeholder="0" required />
+    </div>
+  </div>
+
+  <!-- فريق ضيف -->
+  <div class="team-card" id="team2-card" tabindex="0" aria-label="بيانات الفريق الضيف">
+    <h2>🚩 الفريق الضيف</h2>
+    <div class="input-group">
+      <label for="team2-name">اسم الفريق</label>
+      <input type="text" id="team2-name" placeholder="أدخل اسم الفريق الضيف" required />
+    </div>
+    <div class="input-group">
+      <label for="team2-matches">عدد المباريات</label>
+      <input type="number" id="team2-matches" min="0" placeholder="0" required />
+    </div>
+    <div class="input-group">
+      <label for="team2-goals-for">عدد الأهداف المسجلة</label>
+      <input type="number" id="team2-goals-for" min="0" placeholder="0" required />
+    </div>
+    <div class="input-group">
+      <label for="team2-goals-against">عدد الأهداف المستقبلة</label>
+      <input type="number" id="team2-goals-against" min="0" placeholder="0" required />
+    </div>
+  </div>
+</div>
+
+<!-- لوحة المدخلات الثابتة -->
+<div class="fixed-panel" role="region" aria-label="لوحة التوقعات">
+  <button id="predict-btn" aria-describedby="desc">احسب التوقع</button>
+</div>
+
+<script>
+  // قائمة التوقعات بالعربية
+  const predictions = {
+    1: "مقابلة بدون أهداف كثيرة",
+    2: "فوز الفريق 2 في المباراة",
+    3: "فوز الفريق 1 في النهاية",
+    4: "تعادل في الشوط الأول",
+    5: "أكثر من 2.5 هدف",
+    6: "احتمال كبير فوز الفريق 1",
+    7: "تعادل في النهاية",
+    8: "أقل من 1.5 هدف",
+    9: "أكثر من 1.5 هدف",
+    10: "تعادل أو أكثر أهداف",
+    11: "فوز الفريق 1 أو أقل أهداف",
+    12: "أكثر من 4 أهداف",
+    13: "فوز الفريق 2 أو أكثر أهداف",
+    14: "فوز الفريق 2 أو أقل أهداف",
+    15: "أقل من 3.5 هدف",
+    16: "احتمال كبير فوز الفريق 2",
+    17: "تعادل أو أقل أهداف",
+    18: "فوز بهدف واحد (فارق هدف)",
+    19: "فوز الفريق 1 في الشوط الأول",
+    20: "أهداف كثيرة فالمباراة",
+    21: "تعادل بالمباراة",
+    22: "فوز الفريق 2 في النهاية",
+    23: "يسجل الطرفان",
+    24: "بين 2 و3 أهداف",
+    25: "فوز الفريق 1 أو أكثر أهداف",
+    26: "الفريق 1 أو تعادل",
+    27: "4 أهداف أو أكثر",
+    28: "أي نتيجة (مفتوح)",
+    29: "أقل من 2.5 هدف",
+    30: "الفريق 1 أو الفريق 2 (ما كاينش تعادل)",
+    31: "فوز الفريق 2 في الشوط الأول",
+    32: "تعادل أو فوز الفريق 2",
+    33: "فوز الفريق 1 أو أكثر من 0.5 هدف",
+    34: "يسجل الطرفان وأكثر من 3 أهداف",
+    35: "ما يسجلوش بجوج (فريق واحد فقط يسجل)",
+    36: "أكثر من 5 أهداف",
+    37: "أقل من 0.5 هدف (مقابلة بلا أهداف)",
+    38: "بين 1 و3 أهداف",
+    39: "الشوط الأول فيه جوج أهداف أو أكثر",
+    40: "نهاية المقابلة بلا أهداف",
+    41: "فوز بهدف 1-0 (فارق هدف)",
+    42: "أي فريق يفوز، بلا تعادل",
+    43: "أكثر من 1.5 هدف فالشوط الأول",
+    44: "أقل من 1.5 هدف فالشوط الأول",
+    45: "أكثر من 6 أهداف",
+    46: "الشوط الأول بلا أهداف",
+    47: "الشوط الأول فيه هدف واحد أو أكثر",
+    48: "الفريق 1 يسجل على الأقل هدف فالشوط الأول",
+    49: "الفريق 2 يسجل على الأقل هدف فالنهاية",
+    50: "يسجل الطرفان فالشوط الأول",
+    51: "يسجل الطرفان فالشوط الثاني",
+    52: "طرف واحد فقط يسجل فالشوط الأول",
+    53: "طرف واحد فقط يسجل فالشوط الثاني",
+    54: "أقل من 4.5 هدف",
+    55: "الفريق 1 يسجل على الأقل هدف فالنهاية",
+    56: "تعادل ويسجلو بجوج",
+    57: "الفريق 1 أو تعادل وأقل من 3.5 هدف",
+  };
+
+  function getInputValue(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    if (el.type === "number") return Number(el.value) || 0;
+    return el.value.trim();
+  }
+
+  function calculatePrediction() {
+    // جمع البيانات
+    const team1 = getInputValue("team1-name");
+    const team2 = getInputValue("team2-name");
+    const matches1 = getInputValue("team1-matches");
+    const goalsFor1 = getInputValue("team1-goals-for");
+    const goalsAgainst1 = getInputValue("team1-goals-against");
+    const matches2 = getInputValue("team2-matches");
+    const goalsFor2 = getInputValue("team2-goals-for");
+    const goalsAgainst2 = getInputValue("team2-goals-against");
+
+    // تحقق من الإدخالات الأساسية
+    if (!team1 || !team2) {
+      alert("🚨 الرجاء إدخال أسماء الفريقين.");
+      return;
+    }
+    if (matches1 <= 0 || matches2 <= 0) {
+      alert("🚨 عدد المباريات يجب أن يكون أكبر من صفر.");
+      return;
+    }
+
+    // حساب المتوسطات
+    const avgFor1 = goalsFor1 / matches1;
+    const avgAgainst1 = goalsAgainst1 / matches1;
+    const avgFor2 = goalsFor2 / matches2;
+    const avgAgainst2 = goalsAgainst2 / matches2;
+
+    // مؤشر نهائي
+    const score = avgFor1 + avgAgainst1 + avgFor2 + avgAgainst2;
+
+    // اختيار التوقع
+    const choice = (Math.floor(score * 1000) % 57) + 1;
+    const predictionText = predictions[choice];
+
+    // عرض النتيجة في نافذة منبثقة أنيقة
+    showResultPanel({
+      team1,
+      team2,
+      choice,
+      predictionText,
+      timestamp: new Date().toLocaleString('ar-EG')
+    });
+  }
+
+  function showResultPanel({team1, team2, choice, predictionText, timestamp}) {
+    // إنشاء عنصر النتيجة
+    const existingPanel = document.getElementById("result-panel");
+    if (existingPanel) existingPanel.remove();
+
+    const panel = document.createElement("div");
+    panel.id = "result-panel";
+    panel.setAttribute("role", "alertdialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("tabindex", "-1");
+    panel.style.position = "fixed";
+    panel.style.top = "50%";
+    panel.style.left = "50%";
+    panel.style.transform = "translate(-50%, -50%)";
+    panel.style.background = "linear-gradient(145deg, #3a2a4d, #5c3a72)";
+    panel.style.borderRadius = "20px";
+    panel.style.padding = "2rem 3rem";
+    panel.style.boxShadow = "0 0 30px #ffd700";
+    panel.style.color = "#f0e6d2";
+    panel.style.zIndex = "2000";
+    panel.style.minWidth = "320px";
+    panel.style.textAlign = "center";
+    panel.style.fontWeight = "700";
+    panel.style.fontSize = "1.2rem";
+    panel.style.lineHeight = "1.5";
+
+    panel.innerHTML = `
+      <h3 style="margin-bottom: 1rem; color: #ffd700; text-shadow: 0 0 10px #ffd700;">⚽ نتيجة التوقع</h3>
+      <p>🏠 الفريق المستضيف: <strong>${team1}</strong></p>
+      <p>🚩 الفريق الضيف: <strong>${team2}</strong></p>
+      <p>🔢 الكود المختار: <strong>${choice}</strong></p>
+      <p>📊 التوقع: <span style="color:#7CFC00;">${predictionText}</span></p>
+      <p>⏰ التاريخ: <em>${timestamp}</em></p>
+      <button id="close-result" style="
+        margin-top: 1.5rem;
+        background: #ffd700;
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 0 15px #ffd700;
+        color: #1a1a2e;
+        font-size: 1rem;
+      ">إغلاق</button>
+    `;
+
+    document.body.appendChild(panel);
+    panel.focus();
+
+    document.getElementById("close-result").addEventListener("click", () => {
+      panel.remove();
+      document.getElementById("predict-btn").focus();
+    });
+  }
+
+  document.getElementById("predict-btn").addEventListener("click", calculatePrediction);
+</script>
+
+</body>
+</html>
